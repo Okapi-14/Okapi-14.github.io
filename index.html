@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antoine Cossardeaux — Game Developer</title>
+<meta name="description" content="Portfolio d'Antoine Cossardeaux, développeur de jeux vidéo (Unity, Unreal, C#, C++).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,800;1,900&family=Anton&family=Noto+Sans+JP:wght@500;700;900&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ À PERSONNALISER : couleurs ============ */
+:root{
+  --yellow:#ffe11a;
+  --yellow-2:#ffc400;
+  --orange:#ff9d1c;
+  --purple:#3d0f4f;
+  --purple-2:#5b1f7a;
+  --ink:#0d0b10;
+  --bar:#1c1a20;
+  --sky:#47b6ff;
+  --magenta:#ff2bd6;
+  --cyan:#2bd9ff;
+  --green:#9cf03c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Archivo",system-ui,sans-serif;
+  background:var(--yellow);
+  color:var(--ink);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+
+/* ============ FOND ============ */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg .rays{
+  position:absolute;inset:-50%;
+  background:repeating-conic-gradient(from 0deg at 30% 60%, var(--yellow) 0 8deg, var(--yellow-2) 8deg 16deg);
+  opacity:.55;
+  animation:spin 120s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bg .sky{
+  position:absolute;right:-10%;top:-8%;width:75%;height:62%;
+  background:linear-gradient(160deg,#2f8df5 0%,var(--sky) 55%,#bfe7ff 100%);
+  transform:skewY(-14deg);
+  box-shadow:0 0 0 14px var(--yellow), 0 0 0 26px var(--ink);
+}
+.bg .sky::after{ /* nuages */
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 120px 60px at 30% 75%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 90px 70px at 38% 68%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 160px 70px at 78% 82%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 100px 80px at 86% 74%, #fff 60%, transparent 62%);
+  opacity:.95;
+  animation:drift 40s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translateX(-60px)}}
+.bg .purple{
+  position:absolute;left:-10%;bottom:-20%;width:120%;height:58%;
+  background:linear-gradient(90deg,var(--purple) 0%,var(--purple-2) 100%);
+  transform:skewY(-14deg);
+}
+.bg .bigword{
+  position:absolute;left:-2vw;bottom:2vh;
+  font-family:"Anton",sans-serif;font-size:min(24vw,330px);line-height:.8;
+  color:transparent;-webkit-text-stroke:3px rgba(255,225,26,.35);
+  transform:rotate(-14deg);transform-origin:left bottom;white-space:nowrap;
+  letter-spacing:-.02em;
+}
+.flower{position:absolute;fill:var(--yellow);filter:drop-shadow(6px 6px 0 rgba(0,0,0,.25))}
+.flower.f1{width:260px;right:6%;bottom:6%;animation:wobble 6s ease-in-out infinite}
+.flower.f2{width:110px;left:3%;bottom:8%;fill:#fff;opacity:.9;animation:wobble 7s ease-in-out infinite reverse}
+.flower.f3{width:70px;left:46%;top:6%;fill:var(--orange);animation:wobble 5s ease-in-out infinite}
+@keyframes wobble{50%{transform:rotate(14deg) scale(1.05)}}
+.confetti{position:absolute;width:22px;height:10px;background:var(--yellow);transform:rotate(20deg);
+  box-shadow:2px 2px 0 rgba(0,0,0,.15);animation:fall 9s linear infinite}
+@keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
+
+
+/* ============ HUD DATE (style calendrier) ============ */
+.hud{
+  position:fixed;top:18px;right:22px;z-index:20;
+  display:flex;align-items:center;gap:14px;
+  transform:rotate(-4deg);
+}
+.hud .date{
+  font-family:"Anton",sans-serif;font-size:46px;line-height:1;color:#fff;
+  -webkit-text-stroke:2px var(--ink);paint-order:stroke fill;
+  text-shadow:4px 4px 0 var(--ink);
+}
+.hud .day{
+  font-family:"Noto Sans JP",sans-serif;font-weight:900;font-size:22px;
+  background:var(--ink);color:var(--yellow);padding:2px 10px;
+  clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);
+}
+.hud .slot{
+  font-family:"Archivo";font-weight:800;font-size:14px;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--yellow);border:3px solid var(--ink);padding:3px 10px;
+}
+
+/* ============ LAYOUT ============ */
+.app{
+  position:relative;z-index:10;height:100%;
+  display:grid;grid-template-columns:minmax(320px,40%) 1fr;
+  align-items:center;
+}
+
+/* ============ MENU ============ */
+.menu{
+  padding-left:4vw;
+  transform:rotate(-14deg) translateY(-2vh);
+}
+.menu .who{
+  margin-bottom:18px;margin-left:-10px;
+  display:inline-block;background:var(--ink);color:#fff;
+  padding:8px 22px 8px 14px;
+  clip-path:polygon(0 0,100% 0,94% 100%,0 100%);
+}
+.menu .who b{display:block;font-family:"Anton";font-size:30px;letter-spacing:.02em;color:var(--yellow)}
+.menu .who span{font-size:12px;letter-spacing:.25em;text-transform:uppercase}
+.menu ul{list-style:none}
+.menu li{--i:0;margin-left:calc(var(--i) * 30px)}
+.menu button{
+  position:relative;
+  font-family:"Playfair Display",serif;font-style:italic;font-weight:900;
+  font-size:clamp(34px,4.6vw,66px);line-height:1.02;
+  color:var(--purple);
+  -webkit-text-stroke:0;
+  padding:0 18px 0 6px;
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1), color .1s;
+  outline:none;
+}
+.menu button::before{ /* barre de sélection */
+  content:"";position:absolute;z-index:-1;
+  left:-14px;right:-60px;top:12%;bottom:6%;
+  background:var(--ink);
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .2s cubic-bezier(.2,1.4,.4,1);
+}
+.menu button:hover{color:#6b2a8a;transform:translateX(8px)}
+.menu button[aria-current="true"]{
+  color:#fff;transform:translateX(26px) scale(1.12);
+  text-shadow:-4px 0 var(--magenta), 4px 0 var(--cyan);
+  animation:glitch 2.4s steps(1) infinite;
+}
+.menu button[aria-current="true"]::before{transform:scaleX(1)}
+.menu button:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+@keyframes glitch{
+  0%,92%{text-shadow:-4px 0 var(--magenta),4px 0 var(--cyan)}
+  94%{text-shadow:-9px 2px var(--magenta),7px -2px var(--cyan)}
+  96%{text-shadow:3px 0 var(--magenta),-5px 0 var(--cyan)}
+}
+.menu .hint{
+  margin-top:20px;margin-left:120px;
+  font-size:12px;font-weight:700;letter-spacing:.2em;color:#fff;
+  background:var(--purple);display:inline-block;padding:4px 12px;
+}
+.menu .hint kbd{font-family:inherit;background:var(--yellow);color:var(--ink);padding:0 6px;margin:0 2px}
+
+/* ============ PANNEAU ============ */
+.stage{
+  position:relative;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:90px 4vw 120px 0;
+}
+.panel-wrap{
+  width:min(760px,100%);
+  filter:drop-shadow(12px 12px 0 var(--purple-2)) drop-shadow(-4px -4px 0 #fff);
+  transform:rotate(-3deg);
+}
+.panel{
+  background:var(--ink);color:#fff;
+  clip-path:polygon(0 3%,100% 0,98% 100%,2% 97%);
+  padding:42px 48px 46px;
+  max-height:calc(100vh - 230px);overflow:auto;
+  scrollbar-width:thin;scrollbar-color:var(--yellow) transparent;
+}
+section{display:none}
+section.active{display:block;animation:panelIn .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes panelIn{
+  from{opacity:0;transform:translateX(60px) skewX(-8deg);clip-path:inset(0 0 0 100%)}
+  to{opacity:1;transform:none;clip-path:inset(0)}
+}
+.title{
+  display:flex;align-items:baseline;gap:14px;margin-bottom:22px;
+}
+.title h2{
+  font-family:"Anton";font-size:52px;line-height:1;letter-spacing:.01em;
+  color:var(--yellow);transform:skewX(-10deg);
+}
+.title small{font-family:"Noto Sans JP";font-weight:700;font-size:15px;color:#bbb;letter-spacing:.15em}
+p{line-height:1.6;font-size:16px;color:#e8e6ee}
+p + p{margin-top:10px}
+.hl{background:var(--yellow);color:var(--ink);padding:0 5px;font-weight:800}
+
+/* --- Status --- */
+.status-grid{display:grid;grid-template-columns:150px 1fr;gap:28px;align-items:start}
+.avatar{
+  aspect-ratio:1;background:var(--yellow);position:relative;
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+  display:grid;place-items:center;
+}
+.avatar span{font-family:"Anton";font-size:72px;color:var(--ink);transform:skewX(-10deg)}
+/* Pour mettre ta photo : remplace le <span> par <img src="moi.jpg" alt=""> */
+.avatar img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.stats{margin-top:18px;display:grid;gap:8px}
+.stat{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:10px;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.stat .gauge{height:14px;background:#2c2933;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%)}
+.stat .gauge i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow));width:0;transition:width .9s cubic-bezier(.2,1,.3,1)}
+.stat .lv{font-family:"Anton";font-size:18px;color:var(--yellow);text-align:right}
+
+/* --- Skill (liste façon menu de compétences) --- */
+.skills{list-style:none;display:grid;gap:10px}
+.skill{
+  --c:var(--green);
+  display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:14px;
+  background:var(--bar);padding:6px 8px 6px 6px;border-radius:30px 8px 30px 8px;
+  border:2px solid transparent;cursor:default;
+  transition:transform .15s, border-color .15s;
+}
+.skill:nth-child(odd){margin-left:0}.skill:nth-child(2){margin-left:10px}.skill:nth-child(3){margin-left:20px}
+.skill:nth-child(4){margin-left:30px}.skill:nth-child(5){margin-left:40px}.skill:nth-child(6){margin-left:50px}
+.skill:nth-child(7){margin-left:60px}
+.skill:hover,.skill.sel{border-color:var(--c);transform:translateX(6px);background:#26232b}
+.skill .ico{
+  height:36px;background:#3a3742;display:grid;place-items:center;
+  clip-path:polygon(18% 0,100% 0,82% 100%,0 100%);
+  font-family:"Anton";font-size:17px;color:var(--c);letter-spacing:.03em;
+}
+.skill .name{font-family:"Noto Sans JP";font-weight:700;font-size:19px}
+.skill .name small{display:block;font-family:"Archivo";font-weight:500;font-size:12.5px;color:#a9a4b5;margin-top:1px;letter-spacing:.02em}
+.skill .tier{
+  min-width:118px;text-align:center;
+  font-family:"Anton";font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);
+  background:#3a3742;padding:4px 14px;
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+}
+.skill:hover .tier,.skill.sel .tier{background:var(--c);color:var(--ink)}
+.cost-label{
+  display:inline-block;margin:0 0 10px auto;float:right;
+  font-family:"Anton";font-size:14px;color:var(--ink);background:var(--sky);padding:1px 12px;
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+}
+
+/* langues */
+.langs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.langs span{font-size:13px;font-weight:700;letter-spacing:.06em;background:#2c2933;padding:4px 12px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+.langs b{color:var(--yellow)}
+/* galerie 3D */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border:2px solid #3a3742;transition:transform .15s,border-color .15s;cursor:zoom-in}
+.gallery img:hover{transform:scale(1.04) rotate(-1deg);border-color:var(--yellow)}
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(13,11,16,.92);display:none;place-items:center;cursor:zoom-out}
+.lightbox.open{display:grid}
+.lightbox img{max-width:90vw;max-height:85vh;border:4px solid var(--yellow)}
+/* --- Quest --- */
+.quests{display:grid;gap:16px}
+.quest{
+  position:relative;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;
+  background:var(--bar);padding:18px 20px;
+  clip-path:polygon(0 0,100% 0,99% 100%,1% 100%);
+  border-left:6px solid var(--yellow);
+}
+.quest .tag{
+  font-family:"Anton";font-size:13px;letter-spacing:.08em;padding:3px 10px;
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  background:var(--yellow);color:var(--ink);
+}
+.quest.wip .tag{background:var(--orange)}
+.quest.todo .tag{background:#6d6a76;color:#fff}
+.quest h3{font-family:"Playfair Display";font-style:italic;font-weight:900;font-size:25px;color:var(--yellow);margin-bottom:4px}
+.quest p{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:2px solid #4a4753;padding:2px 8px;color:#cfcbd8}
+.quest a.more{display:inline-block;margin-top:10px;font-weight:800;color:var(--sky);text-decoration:none}
+.quest a.more:hover{text-decoration:underline}
+
+/* --- Commu --- */
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.link{
+  display:flex;align-items:center;gap:12px;text-decoration:none;
+  background:var(--yellow);color:var(--ink);padding:14px 18px;
+  clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);
+  font-weight:800;font-size:17px;transition:transform .15s,background .15s;
+}
+.link:hover{transform:translateY(-4px) rotate(-1deg);background:#fff}
+.link .rank{margin-left:auto;font-family:"Anton";font-size:13px;background:var(--ink);color:var(--yellow);padding:2px 8px}
+.link.off{background:#3a3742;color:#999;pointer-events:none}
+.link.off .rank{background:#555;color:#ddd}
+.link svg{width:24px;height:24px;flex:none}
+
+/* --- Calendar (parcours) --- */
+.timeline{list-style:none;position:relative;padding-left:34px}
+.timeline::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:4px;background:var(--yellow)}
+.timeline li{position:relative;margin-bottom:22px}
+.timeline li::before{
+  content:"";position:absolute;left:-32px;top:4px;width:20px;height:20px;background:var(--ink);
+  border:4px solid var(--yellow);transform:rotate(45deg);
+}
+.timeline li.now::before{background:var(--magenta);border-color:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,43,214,.25)}}
+.timeline .when{font-family:"Anton";font-size:15px;letter-spacing:.06em;color:var(--sky)}
+.timeline h3{font-size:19px;font-weight:800;margin:2px 0 4px}
+
+/* --- System --- */
+.opts{display:grid;gap:12px}
+.opt{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bar);padding:14px 18px;font-weight:800;font-size:16px;
+  clip-path:polygon(0 0,100% 0,99% 100%,1% 100%);
+}
+.toggle{display:flex;gap:4px}
+.toggle button{
+  font-family:"Anton";font-size:15px;padding:4px 14px;background:#3a3742;color:#aaa;
+  clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);
+}
+.toggle button.on{background:var(--yellow);color:var(--ink)}
+
+/* ============ BARRE INFO ============ */
+.info{
+  position:fixed;left:0;right:0;bottom:26px;z-index:20;
+  display:flex;align-items:center;
+  transform:rotate(-3deg);transform-origin:left;
+  pointer-events:none;
+}
+.info .lbl{
+  font-family:"Anton";font-size:30px;color:#fff;background:var(--ink);padding:2px 22px 2px 40px;
+  -webkit-text-stroke:0;letter-spacing:.04em;
+  clip-path:polygon(0 0,100% 0,88% 100%,0 100%);
+}
+.info .txt{
+  flex:1;background:rgba(13,11,16,.92);color:#fff;
+  font-family:"Noto Sans JP","Archivo",sans-serif;font-weight:700;font-size:17px;
+  padding:14px 28px;margin-left:-14px;
+  border-top:3px solid var(--yellow);
+}
+.info .txt span{display:inline-block;animation:type .35s steps(20)}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{display:block;height:auto;min-height:100%}
+  .hud{position:absolute;top:12px;right:12px;transform:rotate(-3deg) scale(.75);transform-origin:right top}
+  .menu{transform:none;padding:80px 0 0 0}
+  .menu .who{margin:0 0 10px 16px}
+  .menu ul{display:flex;overflow-x:auto;gap:4px;padding:10px 16px 16px;scrollbar-width:none}
+  .menu ul::-webkit-scrollbar{display:none}
+  .menu li{margin-left:0 !important}
+  .menu button{font-size:30px;white-space:nowrap;padding:0 14px}
+  .menu button[aria-current="true"]{transform:scale(1.05)}
+  .menu button::before{right:-6px;left:-6px}
+  .menu .hint{display:none}
+  .stage{display:block;height:auto;padding:12px 14px 130px}
+  .panel-wrap{transform:none;filter:drop-shadow(7px 7px 0 var(--purple-2))}
+  .panel{max-height:none;padding:30px 22px 34px}
+  .title h2{font-size:40px}
+  .status-grid{grid-template-columns:1fr}
+  .avatar{width:120px}
+  .skill{margin-left:0 !important;grid-template-columns:52px 1fr auto}
+  .skill .name{font-size:16px}
+  .skill .tier{min-width:96px;font-size:13px;padding:4px 10px}
+  .skill .name small{font-size:11px}
+  .info{bottom:10px;transform:none}
+  .info .lbl{font-size:22px;padding:2px 16px 2px 14px}
+  .info .txt{font-size:14px;padding:10px 14px}
+  .bg .bigword{font-size:38vw}
+  .flower.f1{width:150px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+.no-motion *,.no-motion *::before,.no-motion *::after{animation:none !important;transition:none !important}
+</style>
+</head>
+<body>
+
+<!-- ============ DÉCOR ============ -->
+<div class="bg" aria-hidden="true">
+  <div class="rays"></div>
+  <div class="sky"></div>
+  <div class="purple"></div>
+  <div class="bigword">COSSARDEAUX</div>
+  <svg class="flower f1" viewBox="-50 -50 100 100"><g id="petals"><circle r="18" cy="-27"/><circle r="18" cy="-27" transform="rotate(72)"/><circle r="18" cy="-27" transform="rotate(144)"/><circle r="18" cy="-27" transform="rotate(216)"/><circle r="18" cy="-27" transform="rotate(288)"/><circle r="16"/></g></svg>
+  <svg class="flower f2" viewBox="-50 -50 100 100"><use href="#petals"/></svg>
+  <svg class="flower f3" viewBox="-50 -50 100 100"><use href="#petals"/></svg>
+  <div id="confetti"></div>
+</div>
+
+<!-- ============ HUD DATE ============ -->
+<div class="hud" aria-hidden="true">
+  <div class="date" id="hudDate">12/02</div>
+  <div class="day" id="hudDay">水</div>
+  <div class="slot" id="hudSlot">Après-midi</div>
+</div>
+
+<div class="app">
+  <!-- ============ MENU ============ -->
+  <nav class="menu" aria-label="Menu principal">
+    <div class="who"><b>ANTOINE COSSARDEAUX</b><span>Game Developer · Lv.3</span></div>
+    <ul>
+      <li style="--i:0"><button data-target="status" data-info="Profil et statistiques du personnage.">Status</button></li>
+      <li style="--i:1"><button data-target="skill"  data-info="Compétences techniques. Survole une ligne pour les détails.">Skill</button></li>
+      <li style="--i:2"><button data-target="quest"  data-info="Mes projets : jeux mobiles, UI, shaders, outils.">Quest</button></li>
+      <li style="--i:3"><button data-target="commu"  data-info="Établir un nouveau lien social. Contacte-moi !">Commu</button></li>
+      <li style="--i:4"><button data-target="calendar" data-info="Parcours scolaire et professionnel.">Calendar</button></li>
+      <li style="--i:5"><button data-target="system" data-info="Options d'affichage du site.">System</button></li>
+    </ul>
+    <div class="hint"><kbd>↑</kbd><kbd>↓</kbd> naviguer</div>
+  </nav>
+
+  <!-- ============ CONTENU ============ -->
+  <div class="stage">
+    <div class="panel-wrap">
+      <div class="panel" id="panel">
+
+        <!-- STATUS -->
+        <section id="status">
+          <div class="title"><h2>STATUS</h2><small>ステータス</small></div>
+          <div class="status-grid">
+            <div class="avatar"><img src="img/avatar.jpg" alt="Photo d'Antoine Cossardeaux"></div>
+            <div>
+              <p>Salut, moi c'est <span class="hl">Antoine</span>. Étudiant en 3<sup>e</sup> année au Gaming Campus (La Défense), dans une filière <b>orientée gameplay</b>.</p>
+              <p>Je code en C# et C++ sur Unity et Unreal. En ce moment je me concentre sur des <b>jeux mobiles</b> courts et efficaces, et je cherche une <span class="hl">alternance</span> à partir de septembre 2027.</p>
+              <div class="langs"><span>Français</span><span>Anglais <b>B2</b></span><span>Japonais <b>A2</b></span></div>
+              <div class="stats">
+                <div class="stat"><span>Code</span><div class="gauge"><i data-w="80"></i></div><span class="lv">4</span></div>
+                <div class="stat"><span>Game design</span><div class="gauge"><i data-w="100"></i></div><span class="lv">5</span></div>
+                <div class="stat"><span>Tech art</span><div class="gauge"><i data-w="60"></i></div><span class="lv">3</span></div>
+                <div class="stat"><span>Courage</span><div class="gauge"><i data-w="100"></i></div><span class="lv">MAX</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SKILL -->
+        <section id="skill">
+          <div class="title"><h2>SKILL</h2><small>スキル</small></div>
+          <span class="cost-label">▼ RANG</span>
+          <ul class="skills" style="clear:both">
+            <li class="skill" style="--c:var(--green)"  data-info="Mon langage principal : gameplay, outils et UI sous Unity."><div class="ico">C#</div><div class="name">C#<small>Gameplay, UI et outils · Blade Rush, SurviveHUD</small></div><div class="tier">Confirmé</div></li>
+            <li class="skill" style="--c:var(--orange)" data-info="Gameplay sous Unreal, SFML, et un moteur audio avec FMOD."><div class="ico">C++</div><div class="name">C++<small>Unreal, SFML · Fuji Engine</small></div><div class="tier">Confirmé</div></li>
+            <li class="skill" style="--c:#7cf0c8"       data-info="Unity 6 : génération procédurale, chargement de niveaux, shaders."><div class="ico">U</div><div class="name">Unity<small>Unity 6 · jeux mobiles, HeroQuest, shaders</small></div><div class="tier">Confirmé</div></li>
+            <li class="skill" style="--c:#5b8cff"       data-info="Unreal Engine : Blueprints et C++."><div class="ico">UE</div><div class="name">Unreal Engine<small>Blueprints et C++</small></div><div class="tier">Confirmé</div></li>
+            <li class="skill" style="--c:#c86bff"       data-info="Shader Graph et HLSL : eau, ciel, brouillard, éclairage custom."><div class="ico">FX</div><div class="name">Shaders<small>Shader Graph, HLSL · diorama</small></div><div class="tier">Intermédiaire</div></li>
+            <li class="skill" style="--c:var(--orange)" data-info="Jeux courts, boucle de gameplay lisible, prototypage rapide."><div class="ico">MB</div><div class="name">Mobile / Hyper-casual<small>Blade Rush, Catch the Treasure, Greyvine</small></div><div class="tier">Intermédiaire</div></li>
+            <li class="skill" style="--c:var(--sky)"    data-info="Modélisation 3D low poly et hard surface."><div class="ico">3D</div><div class="name">Blender<small>Low poly, hard surface · 3 modèles</small></div><div class="tier">Intermédiaire</div></li>
+          </ul>
+        </section>
+
+        <!-- QUEST -->
+        <section id="quest">
+          <div class="title"><h2>QUEST</h2><small>クエスト</small></div>
+          <div class="quests">
+            <article class="quest" data-info="Endless runner 3D mobile : swipes pour esquiver, tap pour frapper, parry au bon timing.">
+              <div class="tag">MOBILE</div>
+              <div>
+                <h3>Blade Rush</h3>
+                <p>Endless runner 3D sur 3 couloirs, avec du combat à l'épée. Les chevaliers brillent juste avant de frapper : un tap dans cette fenêtre déclenche un parry parfait, avec ralenti et combo.</p>
+                <div class="chips"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">Mobile</span><span class="chip">Game feel</span></div>
+                <a class="more" href="https://github.com/Okapi-14/Runner" target="_blank" rel="noopener">Voir le projet →</a>
+              </div>
+            </article>
+            <article class="quest" data-info="Remake mobile de mon premier jeu de 1re année. APK Android disponible.">
+              <div class="tag">MOBILE</div>
+              <div>
+                <h3>Catch the Treasure</h3>
+                <p>Jeu d'infiltration en format vertical : prends la clé, vole le trésor et fuis le navire sans te faire voir. Joystick flottant, gardes de patrouille et gardes poursuivants, 3 niveaux notés de 1 à 3 pièces.</p>
+                <div class="chips"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">Mobile</span><span class="chip">APK Android</span></div>
+                <a class="more" href="https://github.com/Okapi-14/Catch-the-Treasure" target="_blank" rel="noopener">Voir le projet →</a> &nbsp; <a class="more" href="https://github.com/Okapi-14/Catch-the-Treasure/releases/latest" target="_blank" rel="noopener">Télécharger l'APK →</a>
+              </div>
+            </article>
+            <article class="quest wip" data-info="Remake mobile 3D de The Last Redemption, mon shooter SFML de 1re année.">
+              <div class="tag">EN COURS</div>
+              <div>
+                <h3>Greyvine</h3>
+                <p>Shooter de survie mobile en 3D low-poly, ambiance post-apocalyptique : ruines envahies par le lierre, brume et palette désaturée. On glisse le doigt pour se déplacer, le tir est automatique, jusqu'au boss, la Matriarche.</p>
+                <div class="chips"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">Mobile</span><span class="chip">3D low-poly</span></div>
+                <a class="more" href="https://github.com/Okapi-14/Greyvine" target="_blank" rel="noopener">Voir le projet →</a>
+              </div>
+            </article>
+            <article class="quest" data-info="Toute l'interface d'un FPS de survie, à partir d'un jeu fourni sans UI.">
+              <div class="tag">UI / UX</div>
+              <div>
+                <h3>Survive : interface d'un FPS</h3>
+                <p>À partir d'un FPS de survie fourni sans aucune interface, j'ai conçu tout le HUD : jauges vitales, arme et munitions, boussole vers le refuge, sac, pause, écrans de fin. Les infos sont triées entre permanentes, contextuelles et à la demande.</p>
+                <div class="chips"><span class="chip">Unity 6</span><span class="chip">uGUI</span><span class="chip">TextMeshPro</span><span class="chip">UX</span></div>
+                <a class="more" href="https://github.com/Okapi-14/SurviveHUD" target="_blank" rel="noopener">Voir le projet →</a>
+              </div>
+            </article>
+            <article class="quest" data-info="Projet de shaders : diorama avec eau, ciel, nuages, brouillard et cycle jour/nuit.">
+              <div class="tag">TECH ART</div>
+              <div>
+                <h3>Diorama Shaders</h3>
+                <p>Un diorama stylisé entièrement piloté par des shaders : eau à vagues de Gerstner avec mousse et Fresnel, ciel étoilé, nuages animés par le vent, brouillard de hauteur et cycle jour/nuit. Plus une série d'exercices : vitres, grillage, fog of war.</p>
+                <div class="chips"><span class="chip">Unity 6 URP</span><span class="chip">Shader Graph</span><span class="chip">HLSL</span></div>
+                <a class="more" href="https://github.com/Okapi-14/DioramaShaders" target="_blank" rel="noopener">Voir le projet →</a>
+              </div>
+            </article>
+            <article class="quest" data-info="Adaptation digitale d'un jeu de plateau, en équipe de 5.">
+              <div class="tag">ÉQUIPE</div>
+              <div>
+                <h3>HeroQuest : adaptation digitale</h3>
+                <p>Adaptation numérique du dungeon crawler de plateau, en équipe de 5 : 14 quêtes, règles séparées de l'affichage, contenu en JSON, sauvegardes, replays et 325 tests automatisés.</p>
+                <div class="chips"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">Data-driven</span><span class="chip">Tests</span></div>
+              </div>
+            </article>
+            <article class="quest" data-info="Petit moteur audio en C++ avec FMOD et Dear ImGui.">
+              <div class="tag">C++</div>
+              <div>
+                <h3>Fuji Engine</h3>
+                <p>Un petit moteur audio : fenêtre OpenGL, interface Dear ImGui à panneaux détachables façon Unreal, et un mixer qui pilote FMOD.</p>
+                <div class="chips"><span class="chip">C++20</span><span class="chip">FMOD</span><span class="chip">Dear ImGui</span><span class="chip">CMake</span></div>
+                <a class="more" href="https://github.com/Okapi-14/MoteurAudio" target="_blank" rel="noopener">Voir le projet →</a>
+              </div>
+            </article>
+            <article class="quest" data-info="Jeu réalisé en équipe pendant une game jam.">
+              <div class="tag">GAME JAM</div>
+              <div>
+                <h3>Game jam — Gaming Campus</h3>
+                <p>Jeu développé en équipe lors de la game jam du Gaming Campus, en novembre 2025.</p>
+                <div class="chips"><span class="chip">Équipe</span><span class="chip">Nov. 2025</span></div>
+              </div>
+            </article>
+            <article class="quest" data-info="Modèles 3D réalisés sous Blender en 2e année.">
+              <div class="tag">3D</div>
+              <div>
+                <h3>Modélisation 3D</h3>
+                <p>Modèles réalisés sous Blender en 2<sup>e</sup> année : une épée hard surface, un arbre low poly et une pomme.</p>
+                <div class="gallery">
+                  <img src="img/blender-epee.jpg" alt="Épée modélisée sous Blender" loading="lazy">
+                  <img src="img/blender-arbre.jpg" alt="Arbre low poly modélisé sous Blender" loading="lazy">
+                  <img src="img/blender-pomme.jpg" alt="Pomme modélisée sous Blender" loading="lazy">
+                </div>
+                <div class="chips"><span class="chip">Blender</span><span class="chip">Low poly</span><span class="chip">Hard surface</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- COMMU -->
+        <section id="commu">
+          <div class="title"><h2>COMMU</h2><small>コミュ</small></div>
+          <p>Je cherche une <span class="hl">alternance</span> dans le jeu vidéo (mobile en priorité) ou plus largement dans l'informatique. N'hésite pas à me contacter !</p>
+          <div class="links">
+                        <a class="link" href="https://github.com/Okapi-14" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+              GitHub <span class="rank">RANK 10</span></a>
+            <a class="link" href="mailto:antoinecossardeaux06@gmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="4" width="20" height="16"/><path d="m2 5 10 8 10-8"/></svg>
+              E-mail <span class="rank">RANK 8</span></a>
+            <a class="link" href="https://www.linkedin.com/in/antoine-cossardeaux" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>
+              LinkedIn <span class="rank">RANK 6</span></a>
+            <a class="link" href="https://okapioff.itch.io/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7 5 3h14l2 4v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM4 12h16v9H4z"/></svg>
+              itch.io <span class="rank">RANK 7</span></a>
+          </div>
+        </section>
+
+        <!-- CALENDAR -->
+        <section id="calendar">
+          <div class="title"><h2>CALENDAR</h2><small>カレンダー</small></div>
+          <ul class="timeline">
+            <li class="now"><div class="when">SEPT. 2027 — AOÛT 2029</div><h3>Alternance recherchée</h3><p>2 ans, rythme <b>3 semaines en entreprise / 1 semaine à l'école</b>. Jeu vidéo mobile en priorité, ou développement logiciel plus largement.</p></li>
+            <li><div class="when">NOVEMBRE 2025</div><h3>Game jam — Gaming Campus</h3><p>Création d'un jeu en équipe en temps limité.</p></li>
+            <li><div class="when">2024 — AUJOURD'HUI</div><h3>Gaming Campus — La Défense</h3><p>Études de jeu vidéo, filière orientée gameplay : Unity, Unreal, C#, C++, shaders, Blender.</p></li>
+            <li><div class="when">EN PARALLÈLE</div><h3>Employé — Mon panier d'Asie</h3><p>20 h par semaine en épicerie : relation client, rigueur, organisation.</p></li>
+          </ul>
+        </section>
+
+        <!-- SYSTEM -->
+        <section id="system">
+          <div class="title"><h2>SYSTEM</h2><small>システム</small></div>
+          <div class="opts">
+            <div class="opt">Animations <div class="toggle" data-opt="motion"><button class="on" data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+          </div>
+          <p style="margin-top:20px;font-size:13px;color:#999">Site fan-made inspiré de l'esthétique des menus de jeux de rôle japonais. Aucun asset officiel utilisé. Fait à la main en HTML/CSS/JS.</p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INFO ============ -->
+<div class="lightbox" id="lightbox"><img alt=""></div>
+<div class="info" aria-live="polite">
+  <div class="lbl">INFO</div>
+  <div class="txt"><span id="infoText">Bienvenue !</span></div>
+</div>
+
+<script>
+(() => {
+  const buttons = [...document.querySelectorAll('.menu button')];
+  const sections = [...document.querySelectorAll('section')];
+  const infoText = document.getElementById('infoText');
+  let current = 0;
+
+  function setInfo(t){
+    infoText.textContent = t;
+    infoText.style.animation = 'none'; infoText.offsetWidth; infoText.style.animation = '';
+  }
+
+  function select(i, push = true){
+    current = (i + buttons.length) % buttons.length;
+    const btn = buttons[current];
+    buttons.forEach(b => b.setAttribute('aria-current', b === btn));
+    sections.forEach(s => s.classList.toggle('active', s.id === btn.dataset.target));
+    setInfo(btn.dataset.info);
+    document.getElementById('panel').scrollTop = 0;
+    if (push) history.replaceState(null, '', '#' + btn.dataset.target);
+    if (btn.dataset.target === 'status') fillGauges();
+  }
+
+  function fillGauges(){
+    document.querySelectorAll('.gauge i').forEach(g => {
+      g.style.width = '0';
+      requestAnimationFrame(() => requestAnimationFrame(() => g.style.width = g.dataset.w + '%'));
+    });
+  }
+
+  buttons.forEach((b, i) => {
+    b.addEventListener('click', () => select(i));
+    b.addEventListener('mouseenter', () => setInfo(b.dataset.info));
+  });
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowUp','w','z'].includes(e.key)) { e.preventDefault(); select(current - 1); buttons[current].focus(); }
+    if (['ArrowDown','s'].includes(e.key))   { e.preventDefault(); select(current + 1); buttons[current].focus(); }
+  });
+
+  // Infos au survol (compétences, quêtes)
+  document.querySelectorAll('[data-info]:not(button)').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      document.querySelectorAll('.skill.sel').forEach(s => s.classList.remove('sel'));
+      if (el.classList.contains('skill')) el.classList.add('sel');
+      setInfo(el.dataset.info);
+    });
+    el.addEventListener('click', () => setInfo(el.dataset.info));
+  });
+
+  // Section de départ depuis l'URL (#skill, #quest…)
+  const start = buttons.findIndex(b => '#' + b.dataset.target === location.hash);
+  select(start >= 0 ? start : 0, false);
+  window.scrollTo(0, 0);
+
+  // HUD date façon calendrier
+  const now = new Date();
+  const jp = ['日','月','火','水','木','金','土'];
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('hudDate').textContent = pad(now.getMonth() + 1) + '/' + pad(now.getDate());
+  document.getElementById('hudDay').textContent = jp[now.getDay()];
+  const h = now.getHours();
+  document.getElementById('hudSlot').textContent =
+    h < 6 ? 'Minuit' : h < 12 ? 'Matin' : h < 14 ? 'Midi' : h < 18 ? 'Après-midi' : h < 22 ? 'Soir' : 'Nuit';
+
+  // Confettis
+  const conf = document.getElementById('confetti');
+  for (let i = 0; i < 10; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDelay = -Math.random() * 9 + 's';
+    c.style.animationDuration = 7 + Math.random() * 6 + 's';
+    if (i % 3 === 0) c.style.background = '#fff';
+    conf.appendChild(c);
+  }
+
+  // Agrandir les images de la galerie
+  const lb = document.getElementById('lightbox');
+  document.querySelectorAll('.gallery img').forEach(img => img.addEventListener('click', () => {
+    lb.querySelector('img').src = img.src; lb.querySelector('img').alt = img.alt; lb.classList.add('open');
+  }));
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+  // Options System
+  document.querySelectorAll('.toggle').forEach(t => {
+    t.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      t.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      const on = b.dataset.v === '1';
+      if (t.dataset.opt === 'motion') document.body.classList.toggle('no-motion', !on);
+    }));
+  });
+})();
+</script>
+</body>
+</html>
